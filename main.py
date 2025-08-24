@@ -255,6 +255,17 @@ def callback():
         abort(400)
     return 'OK'
 
+# ▼▼▼▼▼ ここからがUptimeRobot用に新しく追加したコードです ▼▼▼▼▼
+@app.route("/health", methods=['GET'])
+def health_check():
+    """
+    UptimeRobotなどの外部サービスからの死活監視リクエストに応答するためのエンドポイント。
+    「OK」という文字列と、成功を示すステータスコード200を返す。
+    これにより、サーバーがスリープ状態になるのを防ぐ。
+    """
+    return "OK", 200
+# ▲▲▲▲▲ ここまでが追加したコードです ▲▲▲▲▲
+
 @handler.add(MessageEvent, message=TextMessageContent)
 def handle_text_message(event):
     source = event.source
@@ -332,7 +343,7 @@ def process_url_and_notify(url, session_id):
         cleaned_text = clean_text(scraped_data['raw_text'])
         is_success = chunk_and_store_text(cleaned_text, scraped_data.get('title', 'タイトル不明'), url)
         if is_success:
-             with ApiClient(configuration) as api_client:
+            with ApiClient(configuration) as api_client:
                 line_bot_api = MessagingApi(api_client)
                 message_text = f"覚えたによ！\n『{scraped_data.get('title', 'タイトル不明')}』"
                 line_bot_api.push_message(PushMessageRequest(to=session_id, messages=[TextMessage(text=message_text)]))
