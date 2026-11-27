@@ -20,3 +20,4 @@ __pycache__/
 
 # Google認証キー
 *.json
+.DS_Store
